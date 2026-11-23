@@ -29,9 +29,16 @@ def _resolve_data_dir() -> Path:
         pass
 
     # Safe fallback to user local directory
-    user_dir = Path.home() / ".local" / "share" / "chronicle"
-    user_dir.mkdir(parents=True, exist_ok=True)
-    return user_dir
+    try:
+        user_dir = Path.home() / ".local" / "share" / "chronicle"
+        user_dir.mkdir(parents=True, exist_ok=True)
+        return user_dir
+    except (OSError, PermissionError):
+        pass
+
+    temp_dir = Path("/tmp/chronicle_data")
+    temp_dir.mkdir(parents=True, exist_ok=True)
+    return temp_dir
 
 
 def _resolve_db_path() -> Path:
